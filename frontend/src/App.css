@@ -4,7 +4,7 @@
 }
 
 .header {
-  padding: 35px 8%;
+  padding: 30px 8%;
   background: #172b4d;
   color: white;
 }
@@ -20,45 +20,112 @@
 }
 
 .main {
-  padding: 50px 8%;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 45px 25px;
 }
 
-.status-card {
-  max-width: 500px;
-  padding: 25px;
+.form-section,
+.result-section {
+  padding: 30px;
   background: white;
   border: 1px solid #e2e8f0;
   border-radius: 10px;
 }
 
-.status-card h2 {
-  margin-top: 0;
-  font-size: 20px;
+.section-heading {
+  margin-bottom: 30px;
 }
 
-.status {
+.section-heading h2,
+.result-section h2 {
+  margin: 0 0 8px;
+  font-size: 22px;
+}
+
+.section-heading p {
+  margin: 0;
+  color: #64748b;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+  margin-bottom: 22px;
+}
+
+.form-group {
   display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 20px 0 12px;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.form-group label {
+  font-size: 14px;
   font-weight: 600;
 }
 
-.status-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
+.form-group input {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  outline: none;
+  background: white;
 }
 
-.online {
-  background: #16a34a;
+.form-group input:focus {
+  border-color: #2563eb;
 }
 
-.offline {
-  background: #dc2626;
+.submit-button {
+  margin-top: 8px;
+  padding: 13px 22px;
+  border: none;
+  border-radius: 6px;
+  background: #2563eb;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
 }
 
-.status-card p {
-  color: #64748b;
-  line-height: 1.5;
+.submit-button:hover {
+  background: #1d4ed8;
+}
+
+.result-section {
+  margin-top: 25px;
+}
+
+.trip-details {
+  margin-top: 20px;
+  line-height: 1.8;
+}
+
+.trip-details p {
+  margin: 8px 0;
+}
+
+.next-message {
+  margin-top: 20px;
+  padding: 12px;
+  background: #eff6ff;
+  border-radius: 6px;
+  color: #1e40af;
+}
+
+@media (max-width: 650px) {
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .form-section,
+  .result-section {
+    padding: 20px;
+  }
+
+  .header h1 {
+    font-size: 23px;
+  }
 }
