@@ -1,5 +1,5 @@
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   MapContainer,
   TileLayer,
@@ -11,6 +11,8 @@ import {
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import './App.css'
+
+const API_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000'
 
 // Different colours for alternative routes
 const routeColors = ['#2563eb', '#16a34a', '#ea580c']
@@ -33,30 +35,16 @@ const destinationIcon = new L.Icon({
   popupAnchor: [1, -34],
 })
 
-// Convert ORS coordinates into Leaflet coordinates
-function convertCoordinates(geometry) {
-  return geometry.map(([longitude, latitude]) => [
-    latitude,
-    longitude
-  ])
-}
-
-// Adjust the map to show the available routes
-function MapBounds({ routes, selectedRoute }) {
+// Adjust the map when the routes or the selection change
+function MapBounds({ selectedRoute }) {
   const map = useMap()
 
-  const visibleRoutes = selectedRoute
-    ? [selectedRoute]
-    : routes
-
-  const positions = visibleRoutes.flatMap(route =>
-    convertCoordinates(route.geometry)
-  )
-
-  if (positions.length > 0) {
-    const bounds = L.latLngBounds(positions)
-    map.fitBounds(bounds, { padding: [40, 40] })
-  }
+  useEffect(() => {
+    if (selectedRoute) {
+      const bounds = L.latLngBounds(selectedRoute.geometry)
+      map.fitBounds(bounds, { padding: [40, 40] })
+    }
+  }, [map, selectedRoute])
 
   return null
 }
@@ -93,7 +81,7 @@ function App() {
 
     try {
       const response = await fetch(
-        'http://127.0.0.1:8000/api/routes/',
+        `${API_URL}/api/routes/`,
         {
           method: 'POST',
           headers: {
@@ -122,7 +110,12 @@ function App() {
       setSelectedRouteId(data.routes[0].id)
 
     } catch (error) {
-      setError(error.message)
+      // fetch throws a TypeError when the server cannot be reached
+      if (error instanceof TypeError) {
+        setError(`Cannot reach the server at ${API_URL}. Check that Django is running.`)
+      } else {
+        setError(error.message)
+      }
     } finally {
       setLoading(false)
     }
@@ -141,11 +134,11 @@ function App() {
   )
 
   const originPosition = routes.length > 0
-    ? convertCoordinates(routes[0].geometry)[0]
+    ? routes[0].geometry[0]
     : null
 
   const destinationPosition = routes.length > 0
-    ? convertCoordinates(routes[0].geometry).slice(-1)[0]
+    ? routes[0].geometry[routes[0].geometry.length - 1]
     : null
 
   return (
@@ -218,7 +211,8 @@ function App() {
                   id="loadWeight"
                   name="loadWeight"
                   placeholder="Enter load weight"
-                  min="1"
+                  min="0"
+                  max="80000"
                   step="1"
                   value={formData.loadWeight}
                   onChange={handleChange}
@@ -278,13 +272,13 @@ function App() {
                   <div className="route-info">
                     <div>
                       <span>Distance</span>
-                      <strong>{route.distance_km} km</strong>
+                      <strong>{route.distanceMiles} mi</strong>
                     </div>
 
                     <div>
                       <span>Estimated travel time</span>
                       <strong>
-                        {formatDuration(route.duration_hours)}
+                        {formatDuration(route.durationHours)}
                       </strong>
                     </div>
                   </div>
@@ -315,10 +309,7 @@ function App() {
                     url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
                   />
 
-                  <MapBounds
-                    routes={routes}
-                    selectedRoute={selectedRoute}
-                  />
+                  <MapBounds selectedRoute={selectedRoute} />
 
                   {originPosition && (
                     <Marker
@@ -345,7 +336,7 @@ function App() {
                   {routes.map((route, index) => (
                     <Polyline
                       key={route.id}
-                      positions={convertCoordinates(route.geometry)}
+                      positions={route.geometry}
                       pathOptions={{
                         color: routeColors[index % routeColors.length],
                         weight: selectedRouteId === route.id ? 7 : 4,
@@ -355,9 +346,9 @@ function App() {
                       <Popup>
                         <strong>{route.name}</strong>
                         <br />
-                        Distance: {route.distance_km} km
+                        Distance: {route.distanceMiles} mi
                         <br />
-                        Duration: {formatDuration(route.duration_hours)}
+                        Duration: {formatDuration(route.durationHours)}
                       </Popup>
                     </Polyline>
                   ))}

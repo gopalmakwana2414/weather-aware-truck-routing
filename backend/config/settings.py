@@ -3,18 +3,28 @@
 Django settings for config project.
 """
 
+import os
 from pathlib import Path
+
+from dotenv import load_dotenv
 
 # Build paths inside the project.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+# Read private values from backend/.env
+load_dotenv(BASE_DIR / '.env')
+
 
 # Security settings
-SECRET_KEY = 'django-insecure-%(5g#7wkf)=n-6=+g6v*tr&92u+#^d6g^8!bn$dnrpljb#5hh@'
+DEBUG = os.getenv('DJANGO_DEBUG', 'False') == 'True'
 
-DEBUG = True
+SECRET_KEY = os.getenv('DJANGO_SECRET_KEY')
+if not SECRET_KEY:
+    if not DEBUG:
+        raise RuntimeError('Set DJANGO_SECRET_KEY, or DJANGO_DEBUG=True for local work.')
+    SECRET_KEY = 'local-development-only-key'
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = os.getenv('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
 
 
 # Application definition
@@ -129,7 +139,8 @@ REST_FRAMEWORK = {
 
 
 # CORS configuration
-# Allow requests from our local React development server.
-CORS_ALLOWED_ORIGINS = [
-    'http://localhost:5173',
-]
+# Allow requests from the React app. Set the deployed address in production.
+CORS_ALLOWED_ORIGINS = os.getenv(
+    'CORS_ALLOWED_ORIGINS',
+    'http://localhost:5173,http://127.0.0.1:5173',
+).split(',')
